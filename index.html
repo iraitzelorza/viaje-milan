@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bérgamo, Milán y Verona · Guía de Viaje</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cormorant Garamond & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF8F5',
+                        sand: '#F3EFE9',
+                        borderline: '#E8E2D9',
+                        ink: '#1E1D1B',
+                        muted: '#66615B',
+                        terracotta: '#B85A3A',
+                        gold: '#C9A227',
+                        m1: '#E42313',
+                        m4: '#004B93',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E1D1B;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Shimmer placeholder while Wikipedia photos load */
+        .photo-shell {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(110deg, #EFEAE2 8%, #FAF8F5 18%, #EFEAE2 33%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s linear infinite;
+        }
+        .photo-shell.loaded {
+            animation: none;
+            background: #2D2A26;
+        }
+        .photo-shell.fallback {
+            animation: none;
+            background: linear-gradient(135deg, #3A322C 0%, #B85A3A 65%, #C9A227 100%);
+        }
+        @keyframes shimmer {
+            to { background-position-x: -200%; }
+        }
+
+        .photo-img {
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .photo-img.visible {
+            opacity: 1;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+
+    <!-- ======================== STICKY TOP HEADER ======================== -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-borderline">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <button type="button" onclick="switchTab('planificacion')" class="flex items-center gap-2.5 text-left shrink-0">
+                <span class="w-9 h-9 rounded-full bg-ink text-cream flex items-center justify-center font-serif font-semibold text-lg border border-gold/60 shadow-sm">MZ</span>
+                <div class="leading-tight">
+                    <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-ink block">Zorionak Brujita</span>
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-terracotta font-semibold block -mt-0.5">30 dic 2026 — 3 ene 2027</span>
+                </div>
+            </button>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-1 bg-sand p-1 rounded-full border border-borderline">
+                <button type="button" data-tab="planificacion" onclick="switchTab('planificacion')" class="desktop-nav-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-ink text-cream shadow-sm">Planificación</button>
+                <button type="button" data-tab="mapa" onclick="switchTab('mapa')" class="desktop-nav-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all text-muted hover:text-ink">Mapa</button>
+                <button type="button" data-tab="lugares" onclick="switchTab('lugares')" class="desktop-nav-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all text-muted hover:text-ink">Lugares</button>
+                <button type="button" data-tab="transportes" onclick="switchTab('transportes')" class="desktop-nav-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all text-muted hover:text-ink">Transportes</button>
+            </nav>
+
+            <!-- Progress Pill -->
+            <button type="button" onclick="switchTab('lugares')" class="flex items-center gap-2 bg-white border border-borderline hover:border-terracotta px-3 py-1.5 rounded-full text-xs transition-colors shrink-0" title="Ver progreso de lugares visitados">
+                <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                <span id="header-progress" class="font-semibold text-ink">0 / 24</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ======================== MAIN CONTENT ======================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- ======================== TAB 1: PLANIFICACIÓN ======================== -->
+        <section id="tab-planificacion" class="tab-panel fade-in">
+            <!-- 16:9 Editorial Hero Cover (portada.jpeg by default) -->
+            <div id="hero-container" class="relative w-full max-w-[1120px] mx-auto aspect-video rounded-3xl overflow-hidden shadow-md border border-borderline mb-8 photo-shell" data-shell-key="hero">
+                <!-- Primary Cover Image -->
+                <img
+                    id="hero-cover-img"
+                    src="portada.jpeg"
+                    alt="Portada Bérgamo, Milán y Verona"
+                    class="w-full h-full object-cover"
+                />
+
+                <!-- Fallback Wikipedia Duomo Photo (only shown if portada.jpeg fails) -->
+                <img
+                    id="hero-fallback-img"
+                    data-photo-key="hero"
+                    alt="Duomo de Milán"
+                    class="hidden photo-img w-full h-full object-cover"
+                />
+
+                <!-- Fallback Editorial Text Overlay (only shown if portada.jpeg fails) -->
+                <div id="hero-fallback-overlay" class="hidden absolute inset-0 bg-gradient-to-tr from-ink/80 via-ink/35 to-ink/25 flex flex-col justify-between p-5 sm:p-10">
+                    <div class="max-w-lg">
+                        <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-semibold text-cream leading-[1.05] drop-shadow-sm">Bérgamo, Milán y Verona</h1>
+                        <p class="text-xs sm:text-base text-cream/90 mt-1.5 sm:mt-2 tracking-wide font-medium">30 dic 2026 — 3 ene 2027</p>
+                    </div>
+                </div>
+
+                <!-- Discreet Top-Right Cover Upload Button -->
+                <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        onclick="document.getElementById('hero-file-input').click()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ink/55 hover:bg-ink/80 text-cream backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-medium transition-colors shadow-sm"
+                        title="Cargar portada.jpeg desde tu dispositivo"
+                    >
+                        <span>📷 Cargar portada.jpeg</span>
+                    </button>
+                    <button
+                        id="hero-reset-btn"
+                        type="button"
+                        onclick="resetHeroCover()"
+                        class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-ink/55 hover:bg-terracotta text-cream backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-medium transition-colors shadow-sm"
+                        title="Restaurar portada por defecto"
+                    >
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <input id="hero-file-input" type="file" accept="image/*" class="hidden" onchange="handleHeroFileUpload(event)" />
+                </div>
+            </div>
+
+            <!-- Day Filter Pills -->
+            <div id="plan-filter-pills" class="flex gap-2 overflow-x-auto hide-scrollbar pb-2 mb-6"></div>
+
+            <!-- Timeline Container -->
+            <div id="plan-timeline" class="space-y-8"></div>
+        </section>
+
+        <!-- ======================== TAB 2: MAPA ======================== -->
+        <section id="tab-mapa" class="tab-panel hidden fade-in">
+            <div class="mb-6">
+                <p class="text-[11px] uppercase tracking-[0.22em] text-terracotta font-semibold">Exploración interactiva</p>
+                <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-1">Mapa del viaje por día</h2>
+                <p class="text-sm text-muted mt-1 max-w-2xl">Elige un día para ver el mapa real de Google Maps. Pulsa cualquier parada numerada para centrar el mapa en ella, o abre el recorrido completo.</p>
+            </div>
+
+            <!-- Map Day Selector Pills -->
+            <div id="map-day-pills" class="flex flex-wrap gap-2 mb-6"></div>
+
+            <!-- Map + Ordered Stops Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <!-- Embedded Real Google Maps Card -->
+                <div class="lg:col-span-2 bg-white rounded-3xl border border-borderline shadow-sm p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <span id="map-active-badge" class="text-[10px] uppercase tracking-[0.2em] text-terracotta font-semibold"></span>
+                            <h3 id="map-active-title" class="font-serif text-2xl sm:text-3xl font-semibold text-ink leading-tight"></h3>
+                        </div>
+                        <a id="map-full-route-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-terracotta text-cream text-xs font-semibold hover:bg-ink transition-colors shadow-sm shrink-0">
+                            <i data-lucide="route" class="w-4 h-4"></i>
+                            <span>Abrir recorrido completo en Google Maps</span>
+                        </a>
+                    </div>
+
+                    <!-- Real Google Maps iframe -->
+                    <div class="w-full h-[360px] sm:h-[440px] rounded-2xl overflow-hidden border border-borderline bg-sand">
+                        <iframe
+                            id="google-map-iframe"
+                            title="Mapa interactivo de Google Maps"
+                            class="w-full h-full border-0"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen
+                        ></iframe>
+                    </div>
+
+                    <!-- Currently Focused Stop Bar -->
+                    <div id="map-focused-bar" class="mt-4 p-3.5 rounded-2xl bg-sand border border-borderline flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+                </div>
+
+                <!-- Ordered Numbered Stop List -->
+                <div class="bg-white rounded-3xl border border-borderline shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-borderline">
+                        <h4 class="font-serif text-xl font-semibold text-ink">Paradas en orden</h4>
+                        <span id="map-stops-count" class="text-xs font-medium text-terracotta bg-sand px-2.5 py-0.5 rounded-full border border-borderline"></span>
+                    </div>
+                    <div id="map-stops-list" class="space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================== TAB 3: LUGARES ======================== -->
+        <section id="tab-lugares" class="tab-panel hidden fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.22em] text-terracotta font-semibold">Galería cronológica</p>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-1">Lugares por visitar</h2>
+                    <p class="text-sm text-muted mt-1">Ordenados estrictamente del Día 1 al Día 5. Marca cada lugar al visitarlo para guardar vuestro progreso.</p>
+                </div>
+                <button type="button" onclick="resetVisited()" class="self-start sm:self-auto text-xs font-medium text-muted hover:text-terracotta underline underline-offset-4 transition-colors">
+                    Reiniciar progreso
+                </button>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="bg-white rounded-2xl border border-borderline p-4 sm:p-5 mb-8 shadow-sm">
+                <div class="flex items-center justify-between text-sm mb-2">
+                    <span class="font-medium text-ink">Progreso del viaje</span>
+                    <span id="places-progress-label" class="font-semibold text-terracotta">0 de 24 lugares visitados (0%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-sand rounded-full overflow-hidden">
+                    <div id="places-progress-bar" class="h-full bg-terracotta rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Chronological Day Sections (Day 1 -> Day 5 Malpensa Last) -->
+            <div id="places-sections" class="space-y-10"></div>
+        </section>
+
+        <!-- ======================== TAB 4: TRANSPORTES ======================== -->
+        <section id="tab-transportes" class="tab-panel hidden fade-in">
+            <div class="mb-6">
+                <p class="text-[11px] uppercase tracking-[0.22em] text-terracotta font-semibold">Movilidad en tiempo real</p>
+                <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-1">Transportes día a día</h2>
+                <p class="text-sm text-muted mt-1 max-w-2xl">Todos los desplazamientos del viaje organizados por día con enlaces directos a Google Maps en modo transporte público.</p>
+            </div>
+
+            <!-- Helpful Info Banner -->
+            <div class="bg-white border border-borderline rounded-2xl p-4 mb-6 flex items-start gap-3 shadow-sm">
+                <div class="w-8 h-8 rounded-full bg-sand text-terracotta flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="info" class="w-4 h-4"></i>
+                </div>
+                <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                    <strong class="text-ink">Horarios en tiempo real:</strong> cada botón abre Google Maps directamente en modo <strong>transporte público</strong> con las salidas, andenes y combinaciones actualizadas para el momento exacto en el que lo pulséis.
+                </p>
+            </div>
+
+            <!-- Official Transit Legend -->
+            <div class="flex flex-wrap gap-2 mb-7">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-m1 text-white">Metro M1 (Roja)</span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-m4 text-white">Metro M4 (Azul)</span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-terracotta text-white">Bus / Tranvía</span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-ink text-gold border border-gold/40">Tren / Expreso</span>
+            </div>
+
+            <!-- 14 Transport Legs Grouped by Day -->
+            <div id="transports-list" class="space-y-6"></div>
+        </section>
+
+    </main>
+
+    <!-- ======================== MOBILE FIXED BOTTOM NAV ======================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-cream/95 backdrop-blur-md border-t border-borderline grid grid-cols-4 h-16">
+        <button type="button" data-tab="planificacion" onclick="switchTab('planificacion')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-terracotta">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Planificación</span>
+        </button>
+        <button type="button" data-tab="mapa" onclick="switchTab('mapa')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-muted">
+            <i data-lucide="map" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Mapa</span>
+        </button>
+        <button type="button" data-tab="lugares" onclick="switchTab('lugares')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-muted">
+            <i data-lucide="landmark" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Lugares</span>
+        </button>
+        <button type="button" data-tab="transportes" onclick="switchTab('transportes')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-muted">
+            <i data-lucide="train-front" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Transportes</span>
+        </button>
+    </nav>
+
+    <!-- ======================== FOOTER ======================== -->
+    <footer class="hidden md:block border-t border-borderline bg-sand/60 mt-12">
+        <div class="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between text-xs text-muted">
+            <span class="font-serif text-base text-ink">Bérgamo, Milán & Verona · 30 dic 2026 — 3 ene 2027</span>
+            <span>Guía interactiva de viaje en pareja · Progreso guardado automáticamente</span>
+        </div>
+    </footer>
+
+    <!-- ======================== APPLICATION SCRIPT ======================== -->
+    <script>
+        /* =====================================================================
+           1. DATA: WIKIPEDIA PHOTO MAPPING (REAL MONUMENT PHOTOS)
+           ===================================================================== */
+        const WIKI_TITLES = {
+            hero: { it: 'Duomo_di_Milano', en: 'Milan_Cathedral' },
+            day1: { it: 'Bergamo', en: 'Bergamo' },
+            day2: { it: 'Duomo_di_Milano', en: 'Milan_Cathedral' },
+            day3: { it: 'Castello_Sforzesco', en: 'Sforza_Castle' },
+            day4: { it: 'Arena_di_Verona', en: 'Verona_Arena' },
+            day5: { it: 'Aeroporto_di_Milano-Malpensa', en: 'Milan_Malpensa_Airport' },
+
+            // Places Day 1
+            porta_nuova_bg: { it: 'Porta_Nuova_(Bergamo)', en: 'Bergamo' },
+            citta_alta: { it: 'Città_Alta_(Bergamo)', en: 'Bergamo' },
+            mura_veneziane: { it: 'Mura_veneziane_di_Bergamo', en: 'Venetian_Walls_of_Bergamo' },
+
+            // Places Day 2
+            duomo: { it: 'Duomo_di_Milano', en: 'Milan_Cathedral' },
+            galleria: { it: 'Galleria_Vittorio_Emanuele_II', en: 'Galleria_Vittorio_Emanuele_II' },
+            brera: { it: 'Brera_(Milano)', en: 'Brera_(district_of_Milan)' },
+            piazza_duomo: { it: 'Piazza_del_Duomo_(Milano)', en: 'Piazza_del_Duomo,_Milan' },
+
+            // Places Day 3
+            castello: { it: 'Castello_Sforzesco', en: 'Sforza_Castle' },
+            torre_branca: { it: 'Torre_Branca', en: 'Torre_Branca' },
+            arco_pace: { it: 'Arco_della_Pace', en: 'Arco_della_Pace' },
+            chinatown: { it: 'Chinatown_di_Milano', en: 'Chinatown,_Milan' },
+            quadrilatero: { it: 'Quadrilatero_della_moda', en: 'Quadrilatero_della_moda' },
+            colonne: { it: 'Colonne_di_San_Lorenzo', en: 'Colonne_di_San_Lorenzo' },
+            navigli: { it: 'Navigli_(Milano)', en: 'Navigli' },
+
+            // Places Day 4 (Verona)
+            arena_verona: { it: 'Arena_di_Verona', en: 'Verona_Arena' },
+            piazza_bra: { it: 'Piazza_Bra', en: 'Piazza_Bra' },
+            porta_borsari: { it: 'Porta_Borsari', en: 'Porta_Borsari' },
+            casa_giulietta: { it: 'Casa_di_Giulietta', en: 'Verona' },
+            torre_lamberti: { it: 'Torre_dei_Lamberti', en: 'Torre_dei_Lamberti' },
+            piazza_erbe: { it: 'Piazza_delle_Erbe_(Verona)', en: 'Piazza_delle_Erbe' },
+            piazza_signori: { it: 'Piazza_dei_Signori_(Verona)', en: 'Piazza_dei_Signori,_Verona' },
+            arche_scaligere: { it: 'Arche_scaligere', en: 'Scaliger_Tombs' },
+            castel_san_pietro: { it: 'Castel_San_Pietro_(Verona)', en: 'Castel_San_Pietro,_Verona' },
+
+            // Places Day 5
+            malpensa: { it: 'Aeroporto_di_Milano-Malpensa', en: 'Milan_Malpensa_Airport' }
+        };
+
+        /* =====================================================================
+           2. DATA: 5-DAY ITINERARY
+           ===================================================================== */
+        const ITINERARY = [
+            {
+                day: 1,
+                date: '30/12/2026',
+                shortTitle: 'Día 1 · Bérgamo',
+                title: 'Llegada y visita a Bérgamo',
+                subtitle: 'Vitoria → Aeropuerto Bérgamo → Città Alta → Apartamento en Milán',
+                photoKey: 'day1',
+                items: [
+                    { time: '14:05h', title: 'Salida desde Aeropuerto de Vitoria (VIT)', desc: 'Vuelo directo rumbo a Italia.', type: 'transport', query: 'Aeropuerto de Vitoria' },
+                    { time: '16:00h', title: 'Llegada al Aeropuerto de Bérgamo (Il Caravaggio)', desc: 'Recogida de equipaje y salida hacia la parada de autobús.', type: 'transport', query: 'Milan Bergamo Airport BGY' },
+                    { time: '16:20h', title: 'Autobús Nº1 a Estación Bérgamo 7 (15 min)', desc: 'Traslado rápido desde el aeropuerto hasta la estación central de Bérgamo.', type: 'transport', query: 'Stazione di Bergamo' },
+                    { time: '16:40h', title: 'Dejar maletas en BAGDROP24 Galleria Bergamo', desc: 'Consigna de equipaje (20€, 3 horas) para visitar Bérgamo cómodamente.', type: 'info', query: 'Galleria Bergamo' },
+                    { time: '16:55h', title: 'Paseo a Porta Nuova y P.za Vittorio Veneto', desc: 'Recorrido a pie por el corazón elegante de la Città Bassa.', type: 'visit', query: 'Porta Nuova Bergamo' },
+                    { time: '17:15h', title: 'Autobús N1 a Delle Mura - San Giacomo (14 min)', desc: 'Desde Porta Nuova Chiesa Grazie subiendo hacia las murallas venecianas.', type: 'transport', query: 'Porta San Giacomo Bergamo' },
+                    { time: '17:30h', title: 'Centro histórico de Bérgamo · Città Alta (2h)', desc: 'Paseo por sus calles medievales, Piazza Vecchia y vistas panorámicas.', type: 'visit', query: 'Citta Alta Bergamo' },
+                    { time: '19:30h', title: 'Autobús N1 de vuelta a Porta Nuova (13 min)', desc: 'Desde Delle Mura - San Giacomo hasta Porta Nuova Chiesa Grazie.', type: 'transport', query: 'Porta Nuova Bergamo' },
+                    { time: '19:50h', title: 'Recoger maletas en BAGDROP24', desc: 'Recogida del equipaje en Galleria Bergamo antes de ir a la estación.', type: 'info', query: 'Galleria Bergamo' },
+                    { time: '20:15h', title: 'Trenes RE2 / S5 hacia CO99 Art Building (45 min)', desc: 'Desde Bergamo 7 hasta nuestro alojamiento en Milán.', type: 'transport', query: 'CO99 Art Building Milano' },
+                    { time: '21:15h', title: 'Cena cerca o en el apartamento', desc: 'Cena tranquila para descansar tras el primer día de viaje.', type: 'food', query: 'CO99 Art Building Milano' }
+                ]
+            },
+            {
+                day: 2,
+                date: '31/12/2026',
+                shortTitle: 'Día 2 · Nochevieja',
+                title: 'Milán Clásica y Nochevieja',
+                subtitle: 'Free Tour → Duomo → Galería → Brera → Cena Maccheroni → Campanadas',
+                photoKey: 'day2',
+                items: [
+                    { time: '09:46h', title: 'Metro M4 y M1 hasta Cairoli (26 min)', desc: 'M4 (Forlanini → San Babila) y transbordo a M1 (San Babila → Cairoli).', type: 'transport', query: 'Cairoli M1 Milano' },
+                    { time: '10:30h', title: 'Free Tour: La Milán Romana, Fascista y Navegable', desc: 'Duración 2.5h. Punto de encuentro: Via Porlezza 12.', type: 'visit', query: 'Via Porlezza 12 Milano' },
+                    { time: '13:00h', title: 'Comer cerca del Duomo', desc: 'Almuerzo por el centro histórico antes de la entrada a la catedral.', type: 'food', query: 'Piazza del Duomo Milano' },
+                    { time: '14:30h', title: 'Visita al Duomo de Milán', desc: 'Entrada a la catedral gótica más emblemática de Italia.', type: 'visit', query: 'Duomo di Milano' },
+                    { time: '16:00h', title: 'Galería Vittorio Emanuele II y alrededores', desc: 'Paseo bajo su cúpula de cristal y entorno de Piazza della Scala.', type: 'visit', query: 'Galleria Vittorio Emanuele II Milano' },
+                    { time: '17:30h', title: 'Vuelta al apartamento a descansar', desc: 'Metro M1 (Duomo → San Babila) y M4 (San Babila → Forlanini). Prepararnos para Nochevieja.', type: 'transport', query: 'Forlanini M4 Milano' },
+                    { time: '19:45h', title: 'Volver al centro a vivir el ambiente de Nochevieja', desc: 'Metro M4 y M1 hasta Cairoli.', type: 'transport', query: 'Cairoli M1 Milano' },
+                    { time: '20:15h', title: 'Tomar unos vinos por el barrio de Brera', desc: 'Aperitivo romántico por las calles bohemias de Brera.', type: 'food', query: 'Brera Milano' },
+                    { time: '21:30h', title: 'Cena de Nochevieja: Maccheroni - La Carbonara N°1', desc: 'Via S. Carpoforo, 7, 20121 Milano MI, Italia.', type: 'food', query: 'Maccheroni Via San Carpoforo 7 Milano' },
+                    { time: '23:45h', title: 'Campanadas en la Piazza del Duomo', desc: 'Despedida del año y bienvenida al 2027 frente al Duomo.', type: 'visit', query: 'Piazza del Duomo Milano' },
+                    { time: '00:45h', title: 'Vuelta al apartamento en autobús o tranvía', desc: 'Regreso nocturno hacia la zona de Forlanini.', type: 'transport', query: 'CO99 Art Building Milano' }
+                ]
+            },
+            {
+                day: 3,
+                date: '01/01/2027',
+                shortTitle: 'Día 3 · Sempione & Navigli',
+                title: 'Parque Sempione, Moda y Navigli',
+                subtitle: 'Castello Sforzesco → Chinatown → Quadrilatero d\'Oro → Colonne → Navigli',
+                photoKey: 'day3',
+                items: [
+                    { time: '10:30h', title: 'Metro M4 y M1 hasta Cairoli', desc: 'Inicio del año nuevo camino al Parque Sempione.', type: 'transport', query: 'Cairoli M1 Milano' },
+                    { time: '11:00h', title: 'P.za Castello y Castello Sforzesco', desc: 'Recorrido por la plaza y los patios renacentistas del castillo.', type: 'visit', query: 'Castello Sforzesco Milano' },
+                    { time: '12:15h', title: 'Parque Sempione: Torre Branca y Arco della Pace', desc: 'Paseo por el pulmón verde de Milán hasta el icónico arco triunfal.', type: 'visit', query: 'Arco della Pace Milano' },
+                    { time: '13:30h', title: 'Visitar el barrio Chinatown', desc: 'Paseo gastronómico y ambiente vibrante en Via Paolo Sarpi.', type: 'visit', query: 'Via Paolo Sarpi Milano' },
+                    { time: '16:00h', title: 'Zona de Moda: Via della Spiga, Quadrilatero d\'Oro y Corso Venezia', desc: 'Escaparates de alta costura y arquitectura señorial milanesa.', type: 'visit', query: 'Via della Spiga Milano' },
+                    { time: '17:45h', title: 'Metro M4 (San Babila → Vetra)', desc: 'Traslado rápido hacia la zona de San Lorenzo.', type: 'transport', query: 'Vetra M4 Milano' },
+                    { time: '18:00h', title: 'Colonne di San Lorenzo', desc: 'Ruinas romanas frente a la basílica, ambiente joven al atardecer.', type: 'visit', query: 'Colonne di San Lorenzo Milano' },
+                    { time: '18:45h', title: 'Bajar andando hasta el barrio de Navigli', desc: 'Paseo por los canales iluminados del Naviglio Grande y Pavese.', type: 'visit', query: 'Navigli Milano' },
+                    { time: '20:30h', title: 'Cena en el barrio de Navigli y vuelta al apartamento', desc: 'Cena junto a los canales y regreso al alojamiento.', type: 'food', query: 'Naviglio Grande Milano' }
+                ]
+            },
+            {
+                day: 4,
+                date: '02/01/2027',
+                shortTitle: 'Día 4 · Verona',
+                title: 'Excursión romántica a Verona',
+                subtitle: 'Milano Centrale → Arena → Casa de Julieta → Piazza delle Erbe → Castel San Pietro',
+                photoKey: 'day4',
+                items: [
+                    { time: '08:30h', title: 'Tren Milano Centrale → Verona Porta Nuova', desc: 'Viaje en tren hacia la ciudad de Romeo y Julieta.', type: 'transport', query: 'Verona Porta Nuova' },
+                    { time: '10:15h', title: 'Via Pallone, Arena de Verona y Piazza Bra', desc: 'Entrada al centro histórico frente al anfiteatro romano.', type: 'visit', query: 'Arena di Verona' },
+                    { time: '11:30h', title: 'I Portoni della Bra, Torre Pentagona y Porta Borsari', desc: 'Puertas históricas y murallas romanas de Verona.', type: 'visit', query: 'Porta Borsari Verona' },
+                    { time: '12:30h', title: 'Casa di Giulietta y Juliet\'s Balcony', desc: 'El famoso patio y balcón romántico de Julieta.', type: 'visit', query: 'Casa di Giulietta Verona' },
+                    { time: '13:30h', title: 'Torre dei Lamberti y Piazza delle Erbe', desc: 'Plaza medieval con mercado, frescos y vistas desde la torre.', type: 'visit', query: 'Piazza delle Erbe Verona' },
+                    { time: '15:00h', title: 'Palazzo Maffei Casa Museo y Torre del Gardello', desc: 'Joyas arquitectónicas en la cabecera norte de Piazza delle Erbe.', type: 'visit', query: 'Palazzo Maffei Verona' },
+                    { time: '16:00h', title: 'P.za dei Signori y Arche Scaligere', desc: 'La "sala de estar" de Verona y los mausoleos góticos de los Scaligeri.', type: 'visit', query: 'Arche Scaligere Verona' },
+                    { time: '17:00h', title: 'Atardecer en Castel San Pietro', desc: 'Las mejores vistas panorámicas de toda Verona sobre el río Adigio.', type: 'visit', query: 'Castel San Pietro Verona' },
+                    { time: '19:00h', title: 'Tren vuelta Verona Porta Nuova → Milano Centrale', desc: 'Regreso a Milán al anochecer.', type: 'transport', query: 'Milano Centrale' },
+                    { time: '21:15h', title: 'Última cena romántica en Milán centro', desc: 'Despedida especial del viaje en el corazón de Milán.', type: 'food', query: 'Centro Storico Milano' }
+                ]
+            },
+            {
+                day: 5,
+                date: '03/01/2027',
+                shortTitle: 'Día 5 · Regreso',
+                title: 'Regreso desde Milán Malpensa',
+                subtitle: 'Traslado del centro de Milán al Aeropuerto de Malpensa (MXP)',
+                photoKey: 'day5',
+                items: [
+                    { time: 'Mañana', title: 'Último café italiano y cierre de maletas', desc: 'Despedida tranquila del apartamento en Milán.', type: 'info', query: 'CO99 Art Building Milano' },
+                    { time: 'Traslado', title: 'Traslado al Aeropuerto de Milán Malpensa (MXP)', desc: 'Conexión en Malpensa Express o autobús lanzadera desde el centro.', type: 'transport', query: 'Milan Malpensa Airport' }
+                ]
+            }
+        ];
+
+        /* =====================================================================
+           3. DATA: MAP ROUTES PER DAY (ORDERED STOPS)
+           ===================================================================== */
+        const MAP_ROUTES = {
+            1: {
+                badge: 'Día 1 · 30 diciembre',
+                title: 'Llegada y Bérgamo (Città Alta)',
+                defaultQuery: 'Citta Alta Bergamo, Italy',
+                stops: [
+                    { name: 'Aeropuerto de Bérgamo (BGY)', query: 'Milan Bergamo Airport', time: '16:00h' },
+                    { name: 'Estación Bérgamo 7 / BAGDROP24', query: 'Stazione di Bergamo, Italy', time: '16:20h' },
+                    { name: 'Porta Nuova & P.za Vittorio Veneto', query: 'Porta Nuova, Bergamo, Italy', time: '16:55h' },
+                    { name: 'Delle Mura - Porta San Giacomo', query: 'Porta San Giacomo, Bergamo, Italy', time: '17:15h' },
+                    { name: 'Centro Histórico (Città Alta)', query: 'Piazza Vecchia, Bergamo, Italy', time: '17:30h' },
+                    { name: 'CO99 Art Building (Milán)', query: 'CO99 Art Building, Milano, Italy', time: '21:00h' }
+                ]
+            },
+            2: {
+                badge: 'Día 2 · 31 diciembre',
+                title: 'Milán Clásica y Nochevieja',
+                defaultQuery: 'Duomo di Milano, Italy',
+                stops: [
+                    { name: 'Free Tour (Via Porlezza 12)', query: 'Via Porlezza 12, Milano, Italy', time: '10:30h' },
+                    { name: 'Duomo de Milán', query: 'Duomo di Milano, Italy', time: '14:30h' },
+                    { name: 'Galería Vittorio Emanuele II', query: 'Galleria Vittorio Emanuele II, Milano, Italy', time: '16:00h' },
+                    { name: 'Barrio de Brera (Vinos)', query: 'Brera, Milano, Italy', time: '20:15h' },
+                    { name: 'Maccheroni (Via S. Carpoforo, 7)', query: 'Via San Carpoforo 7, Milano, Italy', time: '21:30h' },
+                    { name: 'Campanadas en P.za del Duomo', query: 'Piazza del Duomo, Milano, Italy', time: '23:45h' }
+                ]
+            },
+            3: {
+                badge: 'Día 3 · 1 enero',
+                title: 'Sempione, Moda y Navigli',
+                defaultQuery: 'Castello Sforzesco, Milano, Italy',
+                stops: [
+                    { name: 'P.za Castello & Castello Sforzesco', query: 'Castello Sforzesco, Milano, Italy', time: '11:00h' },
+                    { name: 'Torre Branca', query: 'Torre Branca, Milano, Italy', time: '12:15h' },
+                    { name: 'Arco della Pace', query: 'Arco della Pace, Milano, Italy', time: '12:45h' },
+                    { name: 'Barrio Chinatown (Via Paolo Sarpi)', query: 'Via Paolo Sarpi, Milano, Italy', time: '13:30h' },
+                    { name: 'Quadrilatero d\'Oro & Via della Spiga', query: 'Via della Spiga, Milano, Italy', time: '16:00h' },
+                    { name: 'Corso Venezia', query: 'Corso Venezia, Milano, Italy', time: '17:00h' },
+                    { name: 'Colonne di San Lorenzo', query: 'Colonne di San Lorenzo, Milano, Italy', time: '18:00h' },
+                    { name: 'Barrio de Navigli (Cena)', query: 'Naviglio Grande, Milano, Italy', time: '18:45h' }
+                ]
+            },
+            4: {
+                badge: 'Día 4 · 2 enero',
+                title: 'Excursión a Verona',
+                defaultQuery: 'Arena di Verona, Italy',
+                stops: [
+                    { name: 'Verona Porta Nuova', query: 'Stazione di Verona Porta Nuova, Italy', time: '10:00h' },
+                    { name: 'Via Pallone & Arena de Verona', query: 'Arena di Verona, Italy', time: '10:30h' },
+                    { name: 'P.za Bra & I Portoni della Bra', query: 'Piazza Bra, Verona, Italy', time: '11:15h' },
+                    { name: 'Porta Borsari', query: 'Porta Borsari, Verona, Italy', time: '11:45h' },
+                    { name: 'Casa di Giulietta', query: 'Casa di Giulietta, Verona, Italy', time: '12:30h' },
+                    { name: 'Torre dei Lamberti & Piazza delle Erbe', query: 'Piazza delle Erbe, Verona, Italy', time: '13:30h' },
+                    { name: 'Palazzo Maffei & Torre del Gardello', query: 'Palazzo Maffei, Verona, Italy', time: '15:00h' },
+                    { name: 'P.za dei Signori & Arche Scaligere', query: 'Arche Scaligere, Verona, Italy', time: '16:00h' },
+                    { name: 'Castel San Pietro', query: 'Castel San Pietro, Verona, Italy', time: '17:00h' }
+                ]
+            },
+            5: {
+                badge: 'Día 5 · 3 enero',
+                title: 'Traslado a Malpensa (MXP)',
+                defaultQuery: 'Milan Malpensa Airport, Italy',
+                stops: [
+                    { name: 'Centro de Milán / Milano Centrale', query: 'Milano Centrale, Italy', time: 'Salida' },
+                    { name: 'Aeropuerto de Milán Malpensa (MXP)', query: 'Milan Malpensa Airport, Italy', time: 'Vuelo' }
+                ]
+            }
+        };
+
+        /* =====================================================================
+           4. DATA: PLACES STRICTLY GROUPED BY DAY (DAY 1 -> DAY 5 MALPENSA LAST)
+           ===================================================================== */
+        const PLACES_BY_DAY = [
+            {
+                day: 1,
+                heading: 'Día 1 · 30 diciembre — Bérgamo',
+                places: [
+                    { id: 'bg_porta_nuova', name: 'Porta Nuova y P.za Vittorio Veneto', city: 'Bérgamo', photoKey: 'porta_nuova_bg', query: 'Porta Nuova Bergamo' },
+                    { id: 'bg_mura', name: 'Delle Mura y Porta San Giacomo', city: 'Bérgamo', photoKey: 'mura_veneziane', query: 'Porta San Giacomo Bergamo' },
+                    { id: 'bg_citta_alta', name: 'Centro Histórico (Città Alta)', city: 'Bérgamo', photoKey: 'citta_alta', query: 'Citta Alta Bergamo' }
+                ]
+            },
+            {
+                day: 2,
+                heading: 'Día 2 · 31 diciembre — Milán Clásica y Nochevieja',
+                places: [
+                    { id: 'mi_duomo', name: 'Duomo de Milán', city: 'Milán', photoKey: 'duomo', query: 'Duomo di Milano' },
+                    { id: 'mi_galleria', name: 'Galería Vittorio Emanuele II', city: 'Milán', photoKey: 'galleria', query: 'Galleria Vittorio Emanuele II Milano' },
+                    { id: 'mi_brera', name: 'Barrio de Brera', city: 'Milán', photoKey: 'brera', query: 'Brera Milano' },
+                    { id: 'mi_piazza_duomo', name: 'Campanadas en P.za del Duomo', city: 'Milán', photoKey: 'piazza_duomo', query: 'Piazza del Duomo Milano' }
+                ]
+            },
+            {
+                day: 3,
+                heading: 'Día 3 · 1 enero — Sempione, Moda y Navigli',
+                places: [
+                    { id: 'mi_castello', name: 'P.za Castello y Castello Sforzesco', city: 'Milán', photoKey: 'castello', query: 'Castello Sforzesco Milano' },
+                    { id: 'mi_torre_branca', name: 'Torre Branca', city: 'Milán', photoKey: 'torre_branca', query: 'Torre Branca Milano' },
+                    { id: 'mi_arco_pace', name: 'Arco della Pace', city: 'Milán', photoKey: 'arco_pace', query: 'Arco della Pace Milano' },
+                    { id: 'mi_chinatown', name: 'Barrio Chinatown', city: 'Milán', photoKey: 'chinatown', query: 'Via Paolo Sarpi Milano' },
+                    { id: 'mi_quadrilatero', name: 'Via della Spiga y Quadrilatero d\'Oro', city: 'Milán', photoKey: 'quadrilatero', query: 'Via della Spiga Milano' },
+                    { id: 'mi_colonne', name: 'Colonne di San Lorenzo', city: 'Milán', photoKey: 'colonne', query: 'Colonne di San Lorenzo Milano' },
+                    { id: 'mi_navigli', name: 'Barrio de Navigli', city: 'Milán', photoKey: 'navigli', query: 'Naviglio Grande Milano' }
+                ]
+            },
+            {
+                day: 4,
+                heading: 'Día 4 · 2 enero — Excursión a Verona',
+                places: [
+                    { id: 'vr_arena', name: 'Arena de Verona', city: 'Verona', photoKey: 'arena_verona', query: 'Arena di Verona' },
+                    { id: 'vr_piazza_bra', name: 'P.za Bra y I Portoni della Bra', city: 'Verona', photoKey: 'piazza_bra', query: 'Piazza Bra Verona' },
+                    { id: 'vr_porta_borsari', name: 'Porta Borsari', city: 'Verona', photoKey: 'porta_borsari', query: 'Porta Borsari Verona' },
+                    { id: 'vr_casa_giulietta', name: 'Casa di Giulietta y Balcón', city: 'Verona', photoKey: 'casa_giulietta', query: 'Casa di Giulietta Verona' },
+                    { id: 'vr_torre_lamberti', name: 'Torre dei Lamberti', city: 'Verona', photoKey: 'torre_lamberti', query: 'Torre dei Lamberti Verona' },
+                    { id: 'vr_piazza_erbe', name: 'Piazza delle Erbe y Palazzo Maffei', city: 'Verona', photoKey: 'piazza_erbe', query: 'Piazza delle Erbe Verona' },
+                    { id: 'vr_piazza_signori', name: 'P.za dei Signori', city: 'Verona', photoKey: 'piazza_signori', query: 'Piazza dei Signori Verona' },
+                    { id: 'vr_arche', name: 'Arche Scaligere', city: 'Verona', photoKey: 'arche_scaligere', query: 'Arche Scaligere Verona' },
+                    { id: 'vr_castel_sp', name: 'Castel San Pietro', city: 'Verona', photoKey: 'castel_san_pietro', query: 'Castel San Pietro Verona' }
+                ]
+            },
+            {
+                day: 5,
+                heading: 'Día 5 · 3 enero — Regreso',
+                places: [
+                    { id: 'mi_malpensa', name: 'Aeropuerto de Milán Malpensa (MXP)', city: 'Milán', photoKey: 'malpensa', query: 'Milan Malpensa Airport' }
+                ]
+            }
+        ];
+
+        /* =====================================================================
+           5. DATA: 14 EXACT TRANSPORT LEGS ACROSS THE 5 DAYS
+           ===================================================================== */
+        const TRANSPORTS_BY_DAY = [
+            {
+                day: 1,
+                heading: 'Día 1 · 30 diciembre — Bérgamo → Milán',
+                legs: [
+                    { badge: 'Bus Nº1', style: 'bus', time: '~16:20h', duration: '15 min', originLabel: 'Aeropuerto Bérgamo (Il Caravaggio)', destLabel: 'Estación Bérgamo 7', origin: 'Milan Bergamo Airport, Italy', dest: 'Stazione di Bergamo, Italy' },
+                    { badge: 'Bus N1', style: 'bus', time: '~17:15h', duration: '14 min', originLabel: 'Porta Nuova Chiesa Grazie', destLabel: 'Delle Mura - San Giacomo', origin: 'Porta Nuova, Bergamo, Italy', dest: 'Porta San Giacomo, Bergamo, Italy' },
+                    { badge: 'Bus N1', style: 'bus', time: '~19:30h', duration: '13 min', originLabel: 'Delle Mura - San Giacomo', destLabel: 'Porta Nuova Chiesa Grazie', origin: 'Porta San Giacomo, Bergamo, Italy', dest: 'Porta Nuova, Bergamo, Italy' },
+                    { badge: 'Tren RE2 / S5', style: 'train', time: '~20:15h', duration: '45 min', originLabel: 'Estación Bérgamo 7', destLabel: 'CO99 Art Building (Milán)', origin: 'Stazione di Bergamo, Italy', dest: 'CO99 Art Building, Milano, Italy' }
+                ]
+            },
+            {
+                day: 2,
+                heading: 'Día 2 · 31 diciembre — Milán y Nochevieja',
+                legs: [
+                    { badge: 'M4 + M1', style: 'm4m1', time: '09:46h', duration: '26 min', originLabel: 'Forlanini (M4 → San Babila)', destLabel: 'Cairoli (M1)', origin: 'Stazione Forlanini M4, Milano, Italy', dest: 'Cairoli M1, Milano, Italy' },
+                    { badge: 'M1 + M4', style: 'm1m4', time: '~17:30h', duration: '25 min', originLabel: 'Duomo (M1 → San Babila)', destLabel: 'Forlanini (M4)', origin: 'Duomo M1, Milano, Italy', dest: 'Stazione Forlanini M4, Milano, Italy' },
+                    { badge: 'M4 + M1', style: 'm4m1', time: '~19:45h', duration: '26 min', originLabel: 'Forlanini (M4 → San Babila)', destLabel: 'Cairoli (M1)', origin: 'Stazione Forlanini M4, Milano, Italy', dest: 'Cairoli M1, Milano, Italy' },
+                    { badge: 'Bus / Tranvía', style: 'bus', time: '~00:45h', duration: 'Nocturno', originLabel: 'Piazza del Duomo', destLabel: 'CO99 Art Building (Forlanini)', origin: 'Piazza del Duomo, Milano, Italy', dest: 'CO99 Art Building, Milano, Italy' }
+                ]
+            },
+            {
+                day: 3,
+                heading: 'Día 3 · 1 enero — Sempione, Moda y Navigli',
+                legs: [
+                    { badge: 'M4 + M1', style: 'm4m1', time: '~10:30h', duration: '26 min', originLabel: 'Forlanini (M4 → San Babila)', destLabel: 'Cairoli (M1)', origin: 'Stazione Forlanini M4, Milano, Italy', dest: 'Cairoli M1, Milano, Italy' },
+                    { badge: 'Metro M4', style: 'm4', time: '~17:45h', duration: '8 min', originLabel: 'San Babila (M4)', destLabel: 'Vetra (M4)', origin: 'San Babila M4, Milano, Italy', dest: 'Vetra M4, Milano, Italy' },
+                    { badge: 'Bus / Metro', style: 'bus', time: '~22:30h', duration: '30 min', originLabel: 'Barrio de Navigli', destLabel: 'CO99 Art Building (Forlanini)', origin: 'Naviglio Grande, Milano, Italy', dest: 'CO99 Art Building, Milano, Italy' }
+                ]
+            },
+            {
+                day: 4,
+                heading: 'Día 4 · 2 enero — Excursión a Verona',
+                legs: [
+                    { badge: 'Tren Ida', style: 'train', time: 'Mañana', duration: '~1h 15m', originLabel: 'Milano Centrale', destLabel: 'Verona Porta Nuova', origin: 'Milano Centrale, Italy', dest: 'Verona Porta Nuova, Italy' },
+                    { badge: 'Tren Vuelta', style: 'train', time: 'Tarde-Noche', duration: '~1h 15m', originLabel: 'Verona Porta Nuova', destLabel: 'Milano Centrale', origin: 'Verona Porta Nuova, Italy', dest: 'Milano Centrale, Italy' }
+                ]
+            },
+            {
+                day: 5,
+                heading: 'Día 5 · 3 enero — Aeropuerto de Malpensa',
+                legs: [
+                    { badge: 'Malpensa Express', style: 'train', time: 'Regreso', duration: '~51 min', originLabel: 'Centro de Milán (Centrale / Cadorna)', destLabel: 'Aeropuerto de Milán Malpensa (MXP)', origin: 'Milano Centrale, Italy', dest: 'Milan Malpensa Airport, Italy' }
+                ]
+            }
+        ];
+
+        /* =====================================================================
+           6. STATE & HELPERS
+           ===================================================================== */
+        const VISITED_STORAGE_KEY = 'milan_verona_visited_v2';
+        const HERO_STORAGE_KEY = 'milan_hero_cover_v2';
+
+        let activeTab = 'planificacion';
+        let activePlanDay = 'all';
+        let activeMapDay = 1;
+        let activeMapStopIndex = 0;
+        let visitedPlaces = loadVisitedState();
+        const photoCache = {};
+
+        function loadVisitedState() {
+            try {
+                const raw = localStorage.getItem(VISITED_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveVisitedState() {
+            try {
+                localStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify(visitedPlaces));
+            } catch (e) {}
+        }
+
+        function buildMapsSearchUrl(query) {
+            return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+        }
+
+        function buildTransitUrl(origin, destination) {
+            return (
+                'https://www.google.com/maps/dir/?api=1&origin=' +
+                encodeURIComponent(origin) +
+                '&destination=' +
+                encodeURIComponent(destination) +
+                '&travelmode=transit'
+            );
+        }
+
+        function buildMultiStopRouteUrl(stops) {
+            if (!stops || stops.length === 0) return 'https://www.google.com/maps';
+            if (stops.length === 1) return buildMapsSearchUrl(stops[0].query);
+            const origin = encodeURIComponent(stops[0].query);
+            const destination = encodeURIComponent(stops[stops.length - 1].query);
+            const waypoints = stops
+                .slice(1, -1)
+                .map(s => encodeURIComponent(s.query))
+                .join('|');
+            let url = 'https://www.google.com/maps/dir/?api=1&origin=' + origin + '&destination=' + destination + '&travelmode=walking';
+            if (waypoints) url += '&waypoints=' + waypoints;
+            return url;
+        }
+
+        function buildEmbedMapUrl(query, zoom) {
+            return 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&t=&z=' + (zoom || 14) + '&ie=UTF8&iwloc=&output=embed';
+        }
+
+        /* =====================================================================
+           7. HERO COVER MANAGEMENT (portada.jpeg -> localStorage -> Wikipedia Duomo)
+           ===================================================================== */
+        function showHeroFallback() {
+            const coverImg = document.getElementById('hero-cover-img');
+            const fallbackImg = document.getElementById('hero-fallback-img');
+            const fallbackOverlay = document.getElementById('hero-fallback-overlay');
+            const resetBtn = document.getElementById('hero-reset-btn');
+            if (!coverImg || !fallbackImg || !fallbackOverlay) return;
+
+            coverImg.classList.add('hidden');
+            fallbackImg.classList.remove('hidden');
+            fallbackOverlay.classList.remove('hidden');
+            if (resetBtn) resetBtn.classList.add('hidden');
+        }
+
+        function loadHeroImage(src, isCustom) {
+            const coverImg = document.getElementById('hero-cover-img');
+            const fallbackImg = document.getElementById('hero-fallback-img');
+            const fallbackOverlay = document.getElementById('hero-fallback-overlay');
+            const resetBtn = document.getElementById('hero-reset-btn');
+            const container = document.getElementById('hero-container');
+            if (!coverImg) return;
+
+            coverImg.onload = function () {
+                coverImg.classList.remove('hidden');
+                if (fallbackImg) fallbackImg.classList.add('hidden');
+                if (fallbackOverlay) fallbackOverlay.classList.add('hidden');
+                if (container) container.classList.add('loaded');
+                if (resetBtn) {
+                    if (isCustom) resetBtn.classList.remove('hidden');
+                    else resetBtn.classList.add('hidden');
+                }
+            };
+
+            coverImg.onerror = function () {
+                if (isCustom) {
+                    loadHeroImage('portada.jpeg', false);
+                } else {
+                    showHeroFallback();
+                }
+            };
+
+            coverImg.src = src;
+        }
+
+        function initHeroCover() {
+            let savedCover = null;
+            try {
+                savedCover = localStorage.getItem(HERO_STORAGE_KEY);
+            } catch (e) {
+                savedCover = null;
+            }
+
+            if (savedCover) {
+                loadHeroImage(savedCover, true);
+            } else {
+                loadHeroImage('portada.jpeg', false);
+            }
+        }
+
+        function handleHeroFileUpload(event) {
+            const file = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const dataUrl = e.target.result;
+                try {
+                    localStorage.setItem(HERO_STORAGE_KEY, dataUrl);
+                } catch (err) {
+                    // Quota exceeded: still show for current session
+                }
+                loadHeroImage(dataUrl, true);
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function resetHeroCover() {
+            try {
+                localStorage.removeItem(HERO_STORAGE_KEY);
+            } catch (e) {}
+            loadHeroImage('portada.jpeg', false);
+        }
+
+        /* =====================================================================
+           8. NAVIGATION TABS
+           ===================================================================== */
+        function switchTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            const target = document.getElementById('tab-' + tabName);
+            if (target) target.classList.remove('hidden');
+
+            // Desktop nav styling
+            document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'desktop-nav-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-ink text-cream shadow-sm';
+                } else {
+                    btn.className = 'desktop-nav-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all text-muted hover:text-ink';
+                }
+            });
+
+            // Mobile nav styling
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('text-terracotta');
+                    btn.classList.remove('text-muted');
+                } else {
+                    btn.classList.remove('text-terracotta');
+                    btn.classList.add('text-muted');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openDayInMap(dayNum) {
+            activeMapDay = dayNum;
+            activeMapStopIndex = 0;
+            renderMapDayPills();
+            renderMapContent();
+            switchTab('mapa');
+        }
+
+        /* =====================================================================
+           9. RENDER: PLANIFICACIÓN
+           ===================================================================== */
+        function renderPlanFilterPills() {
+            const container = document.getElementById('plan-filter-pills');
+            if (!container) return;
+
+            const pills = [{ id: 'all', label: 'Todos los días' }].concat(
+                ITINERARY.map(d => ({ id: String(d.day), label: d.shortTitle }))
+            );
+
+            container.innerHTML = pills.map(p => {
+                const isActive = String(activePlanDay) === p.id;
+                return `
+                    <button type="button" onclick="setPlanFilter('${p.id}')"
+                        class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
+                            isActive
+                                ? 'bg-ink text-cream border-ink shadow-sm'
+                                : 'bg-white text-muted border-borderline hover:border-terracotta hover:text-ink'
+                        }">
+                        ${p.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setPlanFilter(dayId) {
+            activePlanDay = dayId;
+            renderPlanFilterPills();
+            renderPlanTimeline();
+            applyCachedPhotos();
+            lucide.createIcons();
+        }
+
+        function getTypeBadge(type) {
+            if (type === 'transport') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-ink border border-borderline">Transporte</span>';
+            if (type === 'food') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Gastronomía</span>';
+            if (type === 'visit') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-terracotta/10 text-terracotta border border-terracotta/20">Visita</span>';
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-muted border border-borderline">Logística</span>';
+        }
+
+        function renderPlanTimeline() {
+            const container = document.getElementById('plan-timeline');
+            if (!container) return;
+
+            const daysToShow = activePlanDay === 'all'
+                ? ITINERARY
+                : ITINERARY.filter(d => String(d.day) === String(activePlanDay));
+
+            container.innerHTML = daysToShow.map(dayObj => `
+                <article class="bg-white rounded-3xl border border-borderline shadow-sm overflow-hidden">
+                    <!-- Day Cover Header -->
+                    <div class="relative h-48 sm:h-60 photo-shell" data-shell-key="${dayObj.photoKey}">
+                        <img data-photo-key="${dayObj.photoKey}" alt="${dayObj.title}" class="photo-img w-full h-full object-cover" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-transparent flex flex-col justify-end p-5 sm:p-7">
+                            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                                <div>
+                                    <span class="inline-block text-[10px] uppercase tracking-[0.22em] text-gold font-semibold mb-1">Día ${dayObj.day} · ${dayObj.date}</span>
+                                    <h2 class="font-serif text-2xl sm:text-4xl font-semibold text-cream leading-tight">${dayObj.title}</h2>
+                                    <p class="text-xs sm:text-sm text-cream/85 mt-1">${dayObj.subtitle}</p>
+                                </div>
+                                <button type="button" onclick="openDayInMap(${dayObj.day})" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream/95 hover:bg-terracotta hover:text-cream text-ink text-xs font-semibold transition-colors shadow-sm shrink-0">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                    <span>Ver mapa del día</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chronological Items -->
+                    <div class="p-5 sm:p-7">
+                        <div class="relative pl-6 sm:pl-7 border-l border-borderline space-y-5">
+                            ${dayObj.items.map(item => `
+                                <div class="relative">
+                                    <span class="absolute -left-[29px] sm:-left-[33px] top-1.5 w-3 h-3 rounded-full bg-terracotta ring-4 ring-white"></span>
+                                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                        <div>
+                                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                                <span class="text-xs font-semibold text-terracotta tracking-wide">${item.time}</span>
+                                                ${getTypeBadge(item.type)}
+                                            </div>
+                                            <h3 class="font-semibold text-sm sm:text-base text-ink">${item.title}</h3>
+                                            <p class="text-xs sm:text-sm text-muted mt-0.5 leading-relaxed">${item.desc}</p>
+                                        </div>
+                                        <a href="${buildMapsSearchUrl(item.query)}" target="_blank" rel="noopener noreferrer"
+                                            class="self-start inline-flex items-center gap-1 text-[11px] font-medium text-muted hover:text-terracotta bg-sand px-3 py-1.5 rounded-full border border-borderline shrink-0 transition-colors">
+                                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                                            <span>Maps</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        /* =====================================================================
+           10. RENDER: MAPA (GOOGLE MAPS IFRAME + ORDERED STOPS)
+           ===================================================================== */
+        function renderMapDayPills() {
+            const container = document.getElementById('map-day-pills');
+            if (!container) return;
+
+            container.innerHTML = Object.keys(MAP_ROUTES).map(dayKey => {
+                const num = Number(dayKey);
+                const isActive = activeMapDay === num;
+                const labels = {
+                    1: 'Día 1: Bérgamo',
+                    2: 'Día 2: Duomo y Brera',
+                    3: 'Día 3: Sempione y Navigli',
+                    4: 'Día 4: Verona',
+                    5: 'Día 5: Malpensa'
+                };
+                return `
+                    <button type="button" onclick="selectMapDay(${num})"
+                        class="px-4 py-2 rounded-full text-xs font-medium transition-all border ${
+                            isActive
+                                ? 'bg-ink text-cream border-ink shadow-sm'
+                                : 'bg-white text-muted border-borderline hover:border-terracotta hover:text-ink'
+                        }">
+                        ${labels[num]}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectMapDay(dayNum) {
+            activeMapDay = dayNum;
+            activeMapStopIndex = 0;
+            renderMapDayPills();
+            renderMapContent();
+            lucide.createIcons();
+        }
+
+        function selectMapStop(index) {
+            activeMapStopIndex = index;
+            renderMapContent();
+            lucide.createIcons();
+        }
+
+        function renderMapContent() {
+            const route = MAP_ROUTES[activeMapDay];
+            if (!route) return;
+
+            const stop = route.stops[activeMapStopIndex] || route.stops[0];
+
+            const badgeEl = document.getElementById('map-active-badge');
+            const titleEl = document.getElementById('map-active-title');
+            const fullBtn = document.getElementById('map-full-route-btn');
+            const iframe = document.getElementById('google-map-iframe');
+            const countEl = document.getElementById('map-stops-count');
+            const listEl = document.getElementById('map-stops-list');
+            const focusBar = document.getElementById('map-focused-bar');
+
+            if (badgeEl) badgeEl.textContent = route.badge;
+            if (titleEl) titleEl.textContent = route.title;
+            if (fullBtn) fullBtn.href = buildMultiStopRouteUrl(route.stops);
+            if (iframe) iframe.src = buildEmbedMapUrl(stop.query, 15);
+            if (countEl) countEl.textContent = route.stops.length + ' paradas';
+
+            if (focusBar) {
+                focusBar.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-terracotta text-cream text-xs font-bold flex items-center justify-center shrink-0">${activeMapStopIndex + 1}</span>
+                        <div>
+                            <p class="text-xs font-semibold text-ink">${stop.name}</p>
+                            <p class="text-[11px] text-muted">Hora estimada: ${stop.time}</p>
+                        </div>
+                    </div>
+                    <a href="${buildMapsSearchUrl(stop.query)}" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-ink hover:text-cream text-ink text-xs font-medium border border-borderline transition-colors shrink-0">
+                        <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                        <span>Abrir este punto</span>
+                    </a>
+                `;
+            }
+
+            if (listEl) {
+                listEl.innerHTML = route.stops.map((s, idx) => {
+                    const isSelected = idx === activeMapStopIndex;
+                    return `
+                        <button type="button" onclick="selectMapStop(${idx})"
+                            class="w-full text-left p-3 rounded-2xl border transition-all flex items-center gap-3 ${
+                                isSelected
+                                    ? 'bg-sand border-terracotta shadow-sm'
+                                    : 'bg-white border-borderline hover:border-terracotta/50'
+                            }">
+                            <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                                isSelected ? 'bg-terracotta text-cream' : 'bg-sand text-ink border border-borderline'
+                            }">${idx + 1}</span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-semibold text-ink truncate">${s.name}</p>
+                                <p class="text-[11px] text-muted">${s.time}</p>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-muted shrink-0"></i>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        /* =====================================================================
+           11. RENDER: LUGARES (CHRONOLOGICAL DAY 1 -> DAY 5 MALPENSA LAST)
+           ===================================================================== */
+        function getAllPlacesFlat() {
+            return PLACES_BY_DAY.reduce((acc, group) => acc.concat(group.places), []);
+        }
+
+        function updateProgressUI() {
+            const all = getAllPlacesFlat();
+            const total = all.length;
+            const done = all.filter(p => Boolean(visitedPlaces[p.id])).length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            const headerEl = document.getElementById('header-progress');
+            const labelEl = document.getElementById('places-progress-label');
+            const barEl = document.getElementById('places-progress-bar');
+
+            if (headerEl) headerEl.textContent = done + ' / ' + total;
+            if (labelEl) labelEl.textContent = done + ' de ' + total + ' lugares visitados (' + pct + '%)';
+            if (barEl) barEl.style.width = pct + '%';
+        }
+
+        function toggleVisited(placeId) {
+            visitedPlaces[placeId] = !visitedPlaces[placeId];
+            saveVisitedState();
+            updateProgressUI();
+            renderPlaces();
+            applyCachedPhotos();
+            lucide.createIcons();
+        }
+
+        function resetVisited() {
+            visitedPlaces = {};
+            saveVisitedState();
+            updateProgressUI();
+            renderPlaces();
+            applyCachedPhotos();
+            lucide.createIcons();
+        }
+
+        function renderPlaces() {
+            const container = document.getElementById('places-sections');
+            if (!container) return;
+
+            container.innerHTML = PLACES_BY_DAY.map(group => `
+                <div>
+                    <div class="flex items-center gap-3 mb-4 pb-2 border-b border-borderline">
+                        <span class="w-7 h-7 rounded-full bg-ink text-cream font-serif text-sm font-semibold flex items-center justify-center">${group.day}</span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-ink">${group.heading}</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        ${group.places.map(place => {
+                            const isDone = Boolean(visitedPlaces[place.id]);
+                            return `
+                                <div class="bg-white rounded-3xl border ${isDone ? 'border-terracotta/60 ring-1 ring-terracotta/20' : 'border-borderline'} overflow-hidden shadow-sm flex flex-col transition-all">
+                                    <div class="relative h-44 photo-shell" data-shell-key="${place.photoKey}">
+                                        <img data-photo-key="${place.photoKey}" alt="${place.name}" class="photo-img w-full h-full object-cover" />
+                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-ink/70 text-cream backdrop-blur-sm">${place.city}</span>
+                                        <button type="button" onclick="toggleVisited('${place.id}')"
+                                            class="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm ${
+                                                isDone ? 'bg-terracotta text-cream' : 'bg-white/90 text-ink hover:bg-terracotta hover:text-cream'
+                                            }"
+                                            title="${isDone ? 'Marcar como pendiente' : 'Marcar como visitado'}">
+                                            <i data-lucide="check" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                                        <div>
+                                            <h4 class="font-serif text-xl font-semibold text-ink leading-snug ${isDone ? 'line-through text-muted' : ''}">${place.name}</h4>
+                                        </div>
+                                        <div class="flex items-center justify-between pt-2 border-t border-borderline">
+                                            <button type="button" onclick="toggleVisited('${place.id}')" class="text-xs font-medium ${isDone ? 'text-terracotta' : 'text-muted hover:text-ink'} transition-colors">
+                                                ${isDone ? '✓ Visitado' : 'Marcar visitado'}
+                                            </button>
+                                            <a href="${buildMapsSearchUrl(place.query)}" target="_blank" rel="noopener noreferrer"
+                                                class="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-terracotta transition-colors">
+                                                <span>Google Maps</span>
+                                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =====================================================================
+           12. RENDER: TRANSPORTES (14 LEGS WITH TRANSIT GOOGLE MAPS LINKS)
+           ===================================================================== */
+        function renderTransportBadge(leg) {
+            if (leg.style === 'm1') {
+                return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-m1 text-white">${leg.badge}</span>`;
+            }
+            if (leg.style === 'm4') {
+                return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-m4 text-white">${leg.badge}</span>`;
+            }
+            if (leg.style === 'm4m1') {
+                return `
+                    <span class="inline-flex items-center gap-1">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-m4 text-white">M4</span>
+                        <span class="text-muted text-[10px]">+</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-m1 text-white">M1</span>
+                    </span>
+                `;
+            }
+            if (leg.style === 'm1m4') {
+                return `
+                    <span class="inline-flex items-center gap-1">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-m1 text-white">M1</span>
+                        <span class="text-muted text-[10px]">+</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-m4 text-white">M4</span>
+                    </span>
+                `;
+            }
+            if (leg.style === 'bus') {
+                return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-terracotta text-white">${leg.badge}</span>`;
+            }
+            return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-ink text-gold border border-gold/40">${leg.badge}</span>`;
+        }
+
+        function renderTransports() {
+            const container = document.getElementById('transports-list');
+            if (!container) return;
+
+            container.innerHTML = TRANSPORTS_BY_DAY.map(group => `
+                <div class="bg-white rounded-3xl border border-borderline shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center gap-3 mb-4 pb-3 border-b border-borderline">
+                        <span class="w-7 h-7 rounded-full bg-sand text-terracotta border border-borderline font-serif font-bold text-sm flex items-center justify-center">${group.day}</span>
+                        <h3 class="font-serif text-2xl font-semibold text-ink">${group.heading}</h3>
+                    </div>
+                    <div class="space-y-3">
+                        ${group.legs.map(leg => `
+                            <div class="p-4 rounded-2xl bg-cream border border-borderline flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        ${renderTransportBadge(leg)}
+                                        <span class="text-xs font-semibold text-ink">${leg.time}</span>
+                                        <span class="text-xs text-muted">· ${leg.duration}</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 text-sm text-ink">
+                                        <span class="font-medium">${leg.originLabel}</span>
+                                        <i data-lucide="arrow-right" class="w-4 h-4 text-terracotta shrink-0"></i>
+                                        <span class="font-medium">${leg.destLabel}</span>
+                                    </div>
+                                </div>
+                                <a href="${buildTransitUrl(leg.origin, leg.dest)}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-ink hover:bg-terracotta text-cream text-xs font-semibold transition-colors shadow-sm shrink-0">
+                                    <i data-lucide="bus" class="w-3.5 h-3.5"></i>
+                                    <span>Ver ruta y horarios en Google Maps</span>
+                                </a>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =====================================================================
+           13. REAL MONUMENT PHOTOS VIA WIKIPEDIA REST API (IT -> EN FALLBACK)
+           ===================================================================== */
+        async function fetchWikiThumbnail(lang, title) {
+            try {
+                const url = 'https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title);
+                const res = await fetch(url);
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data && data.originalimage && data.originalimage.source) {
+                    return data.originalimage.source;
+                }
+                if (data && data.thumbnail && data.thumbnail.source) {
+                    return data.thumbnail.source;
+                }
+                return null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function applyPhotoToElements(key, imgUrl) {
+            const imgs = document.querySelectorAll('img[data-photo-key="' + key + '"]');
+            imgs.forEach(img => {
+                const shell = img.closest('.photo-shell');
+                if (imgUrl) {
+                    img.onload = function () {
+                        img.classList.add('visible');
+                        if (shell) shell.classList.add('loaded');
+                    };
+                    img.onerror = function () {
+                        if (shell) shell.classList.add('fallback');
+                    };
+                    img.src = imgUrl;
+                } else if (shell) {
+                    shell.classList.add('fallback');
+                }
+            });
+        }
+
+        function applyCachedPhotos() {
+            Object.keys(photoCache).forEach(key => {
+                applyPhotoToElements(key, photoCache[key]);
+            });
+        }
+
+        async function loadRealPlacePhotos() {
+            const keys = Object.keys(WIKI_TITLES);
+            await Promise.all(keys.map(async key => {
+                const entry = WIKI_TITLES[key];
+                let url = await fetchWikiThumbnail('it', entry.it);
+                if (!url && entry.en) {
+                    url = await fetchWikiThumbnail('en', entry.en);
+                }
+                photoCache[key] = url;
+                applyPhotoToElements(key, url);
+            }));
+        }
+
+        /* =====================================================================
+           14. INITIALIZATION
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', function () {
+            initHeroCover();
+            renderPlanFilterPills();
+            renderPlanTimeline();
+            renderMapDayPills();
+            renderMapContent();
+            updateProgressUI();
+            renderPlaces();
+            renderTransports();
+            loadRealPlacePhotos();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
